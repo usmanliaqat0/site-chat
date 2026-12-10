@@ -8,7 +8,7 @@ type ChipProps = {
 };
 
 const chipClasses =
-  "inline-flex max-w-full items-center rounded-pill border border-border bg-surface px-3 py-1.5 text-left text-sm text-fg";
+  "inline-flex min-h-10 max-w-full items-center rounded-pill border border-border bg-surface px-3.5 py-2 text-left text-sm text-fg";
 
 export function Chip({ label, onSelect, disabled = false }: ChipProps) {
   if (!onSelect) {
