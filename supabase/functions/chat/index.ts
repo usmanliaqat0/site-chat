@@ -409,24 +409,43 @@ async function send(body: Record<string, unknown>, ipHash: string) {
   try {
     result = await runAgent(conv, agent, visitorMsgId);
   } catch (err) {
+    console.error("agent failed", err);
+    // A tool may already have saved a lead or asked for a person. Keep that chat and say so honestly.
+    const after = await getConversation(conv.id);
+    const toolRan = after !== null && ((after.has_lead && !conv.has_lead) || (after.needs_human && !conv.needs_human));
+    if (toolRan) {
+      const reply = after.has_lead && !conv.has_lead ? LEAD_SAVED_FALLBACK : HANDOFF_FALLBACK;
+      conv = await saveAssistantReply(conv, agent, { answer: reply, kind: null, sources: [], follow_ups: [], usage: {} });
+      return respond(conv);
+    }
     await admin.from("conversations").update({ reply_pending_since: null }).eq("id", conv.id);
     await discardNew();
     if (err instanceof HttpError) throw err;
-    console.error("agent failed", err);
     throw new HttpError(503, "ai_unavailable", "The assistant is busy. Please try again.");
   }
 
+  conv = await saveAssistantReply(conv, agent, result);
+  return respond(conv);
+}
+
+const LEAD_SAVED_FALLBACK = "Thanks, your details are saved and the team will get back to you. I could not finish my answer, please ask again.";
+const HANDOFF_FALLBACK = "I have asked the team to join. Someone will reply here soon.";
+
+type ReplyFields = Pick<AgentResult, "answer" | "kind" | "sources" | "follow_ups" | "usage">;
+
+/** Stores an assistant reply, clears the pending flag and notifies both sides. */
+async function saveAssistantReply(conv: ConvRow, agent: AgentForChat, reply: ReplyFields): Promise<ConvRow> {
   const { data: inserted, error: insErr } = await admin
     .from("messages")
     .insert({
       conversation_id: conv.id,
       agent_id: agent.id,
       role: "assistant",
-      content: result.answer,
-      answer_kind: result.kind,
-      sources: result.sources,
-      follow_ups: result.follow_ups,
-      usage: result.usage,
+      content: reply.answer,
+      answer_kind: reply.kind,
+      sources: reply.sources,
+      follow_ups: reply.follow_ups,
+      usage: reply.usage,
     })
     .select("created_at")
     .single();
@@ -439,12 +458,12 @@ async function send(body: Record<string, unknown>, ipHash: string) {
     .update({
       reply_pending_since: null,
       last_message_at: inserted.created_at,
-      last_message_preview: result.answer.slice(0, 140),
+      last_message_preview: reply.answer.slice(0, 140),
     })
     .eq("id", conv.id);
-  conv = (await getConversation(conv.id))!;
-  await pokeBoth(agent.inbox_channel, conv, "message");
-  return respond(conv);
+  const fresh = (await getConversation(conv.id))!;
+  await pokeBoth(agent.inbox_channel, fresh, "message");
+  return fresh;
 }
 
 function afterIdOf(v: unknown): number {
