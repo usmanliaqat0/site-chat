@@ -13,11 +13,13 @@ import type {
 } from "@/supabase/functions/_shared/api";
 import { MAX_OWNER_MESSAGE_CHARS } from "@/supabase/functions/_shared/limits";
 import { ApiClientError, callFunction } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { Avatar } from "@/components/ui/Avatar";
+import { visitorLabel } from "./ConversationList";
 import { TakeOverBar } from "./TakeOverBar";
 
 type ThreadPanelProps = {
@@ -117,44 +119,101 @@ export function ThreadPanel({ agentId, token, conversationId, refreshKey, onBack
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg">
-      <div className="flex items-center gap-2 border-b border-border bg-surface px-2 py-2 md:px-4">
-        <Button variant="ghost" className="md:hidden" onClick={onBack}>
-          Back
-        </Button>
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">Visitor conversation</h2>
-        {conversation?.needs_human ? <Badge tone="owner">Needs human</Badge> : null}
-        {conversation?.has_lead ? <Badge tone="success">Lead</Badge> : null}
+      <div className="flex min-h-16 items-center gap-2 border-b border-border bg-surface px-2 py-2 md:gap-3 md:px-4">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to conversations"
+          className={cn(
+            "grid size-11 shrink-0 place-items-center rounded-control text-fg transition-colors hover:bg-surface-muted md:hidden",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+          )}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <Avatar name={conversationId} size="md" />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-semibold text-fg">{visitorLabel(conversationId)}</h2>
+          {conversation ? (
+            <p className="truncate text-xs text-muted">
+              {conversation.visitor_message_count}{" "}
+              {conversation.visitor_message_count === 1 ? "visitor message" : "visitor messages"}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+          {conversation?.needs_human ? <Badge tone="owner">Needs you</Badge> : null}
+          {conversation?.has_lead ? <Badge tone="success">Lead</Badge> : null}
+        </div>
       </div>
 
       {conversation ? <TakeOverBar mode={conversation.mode} busy={modeBusy} onSetMode={setMode} /> : null}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-          {conversation?.human_reason ? (
-            <Notice>
-              <span className="font-medium">Needs a person: </span>
-              <span dir="auto">{conversation.human_reason}</span>
-            </Notice>
+          {conversation?.needs_human && conversation.human_reason ? (
+            <div
+              role="status"
+              className="flex gap-3 rounded-card border border-border bg-owner-soft px-4 py-3 text-owner-fg"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 9v3.75m0 3.75h.008M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                />
+              </svg>
+              <div className="min-w-0 text-sm">
+                <p className="font-semibold">This visitor needs you</p>
+                <p dir="auto" className="break-words">
+                  {conversation.human_reason}
+                </p>
+              </div>
+            </div>
           ) : null}
           {loadError && !thread ? <Notice tone="danger">{loadError}</Notice> : null}
           {thread ? (
             <MessageList messages={thread.messages} />
           ) : loadError ? null : (
-            <p role="status" className="text-sm text-muted">
-              Loading conversation...
-            </p>
+            <div role="status" aria-label="Loading conversation" className="flex flex-col gap-3">
+              <div className="h-10 w-2/3 animate-pulse rounded-card bg-surface-muted" />
+              <div className="h-10 w-1/2 animate-pulse self-end rounded-card bg-surface-muted" />
+              <div className="h-10 w-3/5 animate-pulse rounded-card bg-surface-muted" />
+            </div>
           )}
         </div>
       </div>
 
-      <div className="border-t border-border bg-surface px-4 py-3">
+      <div className="border-t border-border bg-surface px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-4">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-2">
           {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
+          {conversation && !human ? (
+            <p className="flex items-center justify-between gap-3 px-1 text-sm text-muted">
+              <span>Take over to reply. AI is handling this chat.</span>
+              <button
+                type="button"
+                disabled={modeBusy}
+                onClick={() => setMode("human")}
+                className="min-h-10 shrink-0 font-medium text-brand hover:underline disabled:opacity-60"
+              >
+                Take over
+              </button>
+            </p>
+          ) : null}
           <Composer
             maxLength={MAX_OWNER_MESSAGE_CHARS}
             onSend={reply}
             disabled={!human}
-            placeholder="Reply to the visitor"
+            placeholder={human ? "Reply to the visitor" : "Take over to reply"}
           />
         </div>
       </div>

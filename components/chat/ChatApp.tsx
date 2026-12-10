@@ -24,6 +24,7 @@ import { Notice } from "@/components/ui/Notice";
 import { ChatHeader } from "./ChatHeader";
 import { ChipRow } from "./ChipRow";
 import { Composer } from "./Composer";
+import { Avatar } from "@/components/ui/Avatar";
 import { MessageList } from "./MessageList";
 
 type ChatAppProps = { params: Promise<{ id: string }> };
@@ -330,7 +331,7 @@ export function ChatApp({ params }: ChatAppProps) {
 
   const limitReached = conv !== null && conv.remaining <= 0;
   const humanMode = conv?.mode === "human";
-  const suggestions = messages.length === 0 ? agent.suggested_questions : [];
+  const empty = messages.length === 0;
 
   return (
     <div className="flex h-dvh flex-col bg-bg">
@@ -338,9 +339,12 @@ export function ChatApp({ params }: ChatAppProps) {
 
       {humanMode ? (
         <div className="border-b border-border bg-owner-soft text-owner-fg">
-          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-            <p className="text-sm">You&apos;re chatting with a team member. Replies appear here.</p>
-            <Button variant="secondary" onClick={resumeAi}>
+          <div className="mx-auto flex w-full max-w-3xl items-center gap-2.5 px-4 py-1.5 sm:px-6">
+            <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 shrink-0" fill="currentColor">
+              <path d="M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6.5 7c0-3 2.9-5 6.5-5s6.5 2 6.5 5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z" />
+            </svg>
+            <p className="min-w-0 flex-1 text-sm">You&apos;re chatting with a team member.</p>
+            <Button variant="ghost" onClick={resumeAi} className="-mr-3 px-3 text-owner-fg hover:bg-surface">
               Back to the assistant
             </Button>
           </div>
@@ -348,20 +352,24 @@ export function ChatApp({ params }: ChatAppProps) {
       ) : null}
 
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 sm:px-6">
-          {messages.length === 0 ? (
-            <p className="text-center text-sm text-muted">
-              Ask anything about {name}. Answers come from the website.
-            </p>
-          ) : null}
-          <MessageList messages={messages} typing={typing}>
-            <ChipRow label="Suggested questions" questions={suggestions} onSelect={send} disabled={pending} />
-          </MessageList>
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
+          {empty ? (
+            <Welcome name={name}>
+              <ChipRow
+                label="Suggested questions"
+                questions={agent.suggested_questions}
+                onSelect={send}
+                disabled={pending}
+              />
+            </Welcome>
+          ) : (
+            <MessageList messages={messages} typing={typing} avatarName={name} />
+          )}
         </div>
       </main>
 
-      <footer className="sticky bottom-0 border-t border-border bg-bg">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+      <footer className="bg-bg">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           {error ? <Notice tone="danger">{error}</Notice> : null}
           {limitReached ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -371,10 +379,33 @@ export function ChatApp({ params }: ChatAppProps) {
               </Button>
             </div>
           ) : (
-            <Composer maxLength={MAX_VISITOR_MESSAGE_CHARS} onSend={send} disabled={pending} />
+            <Composer
+              maxLength={MAX_VISITOR_MESSAGE_CHARS}
+              onSend={send}
+              disabled={pending}
+              placeholder="Ask a question…"
+            />
           )}
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** Greeting shown before the first message, with the suggested questions below it. */
+function Welcome({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="my-auto flex flex-col items-center gap-5 py-6 text-center">
+      <Avatar name={name} size="lg" />
+      <div className="flex max-w-md flex-col gap-1.5">
+        <h2 className="text-xl font-semibold tracking-tight text-balance text-fg" dir="auto">
+          Hi! I&apos;m the assistant for {name}.
+        </h2>
+        <p className="text-sm text-muted" dir="auto">
+          Ask me anything about {name}.
+        </p>
+      </div>
+      <div className="w-full max-w-xl *:justify-center">{children}</div>
     </div>
   );
 }
@@ -404,15 +435,30 @@ export function ChatSkeleton() {
   return (
     <div className="flex h-dvh flex-col bg-bg" aria-busy="true" aria-label="Loading chat">
       <div className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-4 sm:px-6">
-          <div className="h-4 w-40 animate-pulse rounded-pill bg-surface-muted" />
-          <div className="h-3 w-64 max-w-full animate-pulse rounded-pill bg-surface-muted" />
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3 sm:px-6">
+          <div className="size-10 shrink-0 animate-pulse rounded-pill bg-surface-muted" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="h-4 w-36 animate-pulse rounded-pill bg-surface-muted" />
+            <div className="h-3 w-64 max-w-full animate-pulse rounded-pill bg-surface-muted" />
+            <div className="h-3 w-40 max-w-full animate-pulse rounded-pill bg-surface-muted" />
+          </div>
+          <div className="h-10 w-24 shrink-0 animate-pulse rounded-control bg-surface-muted" />
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6">
-        <div className="h-10 w-2/3 animate-pulse rounded-bubble bg-surface-muted" />
-        <div className="h-10 w-1/2 animate-pulse self-end rounded-bubble bg-surface-muted" />
-        <div className="h-16 w-3/4 animate-pulse rounded-bubble bg-surface-muted" />
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-4 py-12 sm:px-6">
+        <div className="size-14 animate-pulse rounded-pill bg-surface-muted" />
+        <div className="flex w-full flex-col items-center gap-2">
+          <div className="h-5 w-64 max-w-full animate-pulse rounded-pill bg-surface-muted" />
+          <div className="h-3.5 w-48 max-w-full animate-pulse rounded-pill bg-surface-muted" />
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <div className="h-8 w-36 animate-pulse rounded-pill bg-surface-muted" />
+          <div className="h-8 w-44 animate-pulse rounded-pill bg-surface-muted" />
+          <div className="h-8 w-32 animate-pulse rounded-pill bg-surface-muted" />
+        </div>
+      </div>
+      <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="h-14 rounded-card border border-border bg-surface shadow-card" />
       </div>
     </div>
   );

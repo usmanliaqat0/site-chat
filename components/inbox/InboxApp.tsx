@@ -16,7 +16,9 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { Logo } from "@/components/ui/Logo";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs, tabId, tabPanelId } from "@/components/ui/Tabs";
-import { ConversationList } from "./ConversationList";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ChatBubbleIcon, ConversationList } from "./ConversationList";
 import { LeadsList } from "./LeadsList";
 import { ThreadPanel } from "./ThreadPanel";
 
@@ -148,25 +150,54 @@ export function InboxApp({ params }: { params: Promise<{ id: string }> }) {
   const publicPath = `/a/${id}`;
   const businessName = agent.business_name ?? agent.site_url;
 
+  const needsYou = conversations.filter((c) => c.needs_human).length;
+  const statusParts = [
+    `${conversations.length} ${conversations.length === 1 ? "conversation" : "conversations"}`,
+    needsYou > 0 ? `${needsYou} ${needsYou === 1 ? "needs" : "need"} you` : "all handled",
+  ];
+
+  function openFromLead(conversationId: string) {
+    setTab("conversations");
+    setSelectedId(conversationId);
+  }
+
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col bg-bg">
       <header className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3">
         <Logo withName={false} />
         <div className="min-w-0 flex-1">
-          <h1 dir="auto" className="truncate font-semibold text-fg">
-            {businessName}
-          </h1>
-          <p className="text-xs text-muted">Inbox</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 dir="auto" className="truncate font-semibold tracking-tight text-fg">
+              {businessName}
+            </h1>
+            <Badge tone="brand" className="shrink-0">
+              Inbox
+            </Badge>
+          </div>
+          <p className={cn("truncate text-xs", needsYou > 0 ? "font-medium text-owner-fg" : "text-muted")}>
+            {statusParts.join(" · ")}
+          </p>
         </div>
         <Link
           href={publicPath}
           target="_blank"
           rel="noreferrer"
-          className="shrink-0 text-sm font-medium text-brand hover:underline"
+          aria-label="Open public chat"
+          className={cn(
+            "inline-flex h-10 shrink-0 items-center gap-2 rounded-control px-3 text-sm font-medium text-brand transition-colors hover:bg-brand-soft",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+          )}
         >
-          Open public chat
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" className="size-5">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+            />
+          </svg>
+          <span className="hidden sm:inline">Open public chat</span>
         </Link>
-        {origin ? <CopyButton text={`${origin}${publicPath}`} label="Copy chat link" /> : null}
+        {origin ? <CopyButton text={`${origin}${publicPath}`} label="Copy chat link" shortLabel="Copy link" /> : null}
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -201,7 +232,7 @@ export function InboxApp({ params }: { params: Promise<{ id: string }> }) {
                 now={loadedAt}
               />
             ) : (
-              <LeadsList leads={leads} onOpenConversation={setSelectedId} />
+              <LeadsList leads={leads} onOpenConversation={openFromLead} />
             )}
           </div>
         </aside>
@@ -218,7 +249,11 @@ export function InboxApp({ params }: { params: Promise<{ id: string }> }) {
               onConversation={updateConversation}
             />
           ) : (
-            <p className="m-auto px-6 text-center text-sm text-muted">Select a conversation to read it.</p>
+            <EmptyState icon={<ChatBubbleIcon />} title="Pick a conversation">
+              {needsYou > 0
+                ? "Start with the ones marked Needs you."
+                : "Select a conversation on the left to read and reply."}
+            </EmptyState>
           )}
         </main>
       </div>

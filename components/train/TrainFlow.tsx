@@ -176,7 +176,7 @@ export function TrainFlow() {
         <label htmlFor="site-url" className="sr-only">
           Your website address
         </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-2 shadow-card sm:flex-row">
           <TextInput
             id="site-url"
             type="url"
@@ -192,6 +192,7 @@ export function TrainFlow() {
             Create my agent
           </Button>
         </div>
+        <p className="px-1 text-xs text-muted">We read up to 10 main pages of your site.</p>
         {error ? (
           <div id="site-url-error">
             <Notice tone="danger">{error}</Notice>

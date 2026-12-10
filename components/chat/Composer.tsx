@@ -12,10 +12,13 @@ type ComposerProps = {
 };
 
 const MAX_HEIGHT_PX = 128; // about five lines
+/** The counter shows while focused, or always once the text gets this close to the limit. */
+const COUNTER_RATIO = 0.8;
 
 export function Composer({ maxLength, onSend, disabled = false, placeholder = "Type your message" }: ComposerProps) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [focused, setFocused] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useLayoutEffect(() => {
@@ -27,6 +30,7 @@ export function Composer({ maxLength, onSend, disabled = false, placeholder = "T
 
   const length = [...text].length;
   const canSend = !disabled && !sending && text.trim().length > 0 && length <= maxLength;
+  const showCounter = focused || length >= maxLength * COUNTER_RATIO;
 
   async function submit() {
     if (!canSend) return;
@@ -52,8 +56,13 @@ export function Composer({ maxLength, onSend, disabled = false, placeholder = "T
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-1.5">
-      <div className="flex items-end gap-2 rounded-card border border-border bg-surface p-2 focus-within:border-brand">
+    <form onSubmit={onSubmit}>
+      <div
+        className={cn(
+          "flex items-end gap-2 rounded-card border border-border bg-surface p-1.5 pl-2 shadow-card transition-colors",
+          "focus-within:border-brand",
+        )}
+      >
         <textarea
           ref={ref}
           rows={1}
@@ -65,26 +74,45 @@ export function Composer({ maxLength, onSend, disabled = false, placeholder = "T
           aria-label="Message"
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
-          className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-base text-fg outline-none placeholder:text-muted disabled:cursor-not-allowed sm:text-sm"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-base text-fg outline-none placeholder:text-muted disabled:cursor-not-allowed sm:text-sm"
         />
+        {showCounter ? (
+          <span
+            className={cn(
+              "shrink-0 self-center text-xs tabular-nums",
+              length >= maxLength ? "text-danger" : "text-muted",
+            )}
+            aria-live="polite"
+          >
+            {length}/{maxLength}
+          </span>
+        ) : null}
         <button
           type="submit"
           disabled={!canSend}
           aria-label="Send message"
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-control bg-brand text-brand-fg transition-colors hover:bg-brand-hover",
+            "grid size-11 shrink-0 place-items-center rounded-pill bg-brand text-brand-fg transition-colors hover:bg-brand-hover",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-            "disabled:cursor-not-allowed disabled:opacity-50",
+            "disabled:cursor-not-allowed disabled:opacity-40",
           )}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="currentColor">
-            <path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z" />
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 19V5M5 12l7-7 7 7" />
           </svg>
         </button>
       </div>
-      <p className={cn("self-end px-1 text-xs", length >= maxLength ? "text-danger" : "text-muted")} aria-live="polite">
-        {length}/{maxLength}
-      </p>
     </form>
   );
 }
