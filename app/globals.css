@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens. This file is the only place colors, radii and shadows are defined.
+ * Components use the semantic utilities generated from @theme (bg-surface, text-muted, rounded-card...).
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --bg: oklch(98.5% 0.002 247);
+  --surface: oklch(100% 0 0);
+  --surface-muted: oklch(96.7% 0.003 265);
+  --border: oklch(92% 0.004 286);
+  --fg: oklch(21% 0.006 286);
+  --muted: oklch(55.2% 0.016 286);
+  --brand: oklch(51.1% 0.262 277);
+  --brand-hover: oklch(45.7% 0.24 277);
+  --brand-fg: oklch(100% 0 0);
+  --brand-soft: oklch(96.2% 0.018 272);
+  --brand-soft-fg: oklch(39.8% 0.195 277);
+  --danger: oklch(57.7% 0.245 27);
+  --danger-soft: oklch(97.1% 0.013 17);
+  --success: oklch(52.7% 0.154 150);
+  --success-soft: oklch(98.2% 0.018 155);
+  --owner-soft: oklch(98.7% 0.022 95);
+  --owner-fg: oklch(41.4% 0.112 45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: oklch(14.1% 0.005 286);
+    --surface: oklch(21% 0.006 286);
+    --surface-muted: oklch(27.4% 0.006 286);
+    --border: oklch(37% 0.013 286);
+    --fg: oklch(98.5% 0 0);
+    --muted: oklch(70.5% 0.015 286);
+    --brand: oklch(58.5% 0.233 277);
+    --brand-hover: oklch(67.3% 0.182 276);
+    --brand-fg: oklch(100% 0 0);
+    --brand-soft: oklch(25.7% 0.09 281);
+    --brand-soft-fg: oklch(87% 0.065 274);
+    --danger: oklch(70.4% 0.191 22);
+    --danger-soft: oklch(25.8% 0.092 26);
+    --success: oklch(79.2% 0.209 152);
+    --success-soft: oklch(26.6% 0.065 152);
+    --owner-soft: oklch(27.9% 0.077 46);
+    --owner-fg: oklch(92.4% 0.12 96);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-fg: var(--brand-soft-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-owner-soft: var(--owner-soft);
+  --color-owner-fg: var(--owner-fg);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-bubble: 1.125rem;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.04), 0 8px 24px oklch(0% 0 0 / 0.06);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
 }
