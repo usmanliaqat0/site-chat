@@ -1,3 +1,32 @@
+# SiteChat
+
+Paste your website. Get an AI agent that knows it. A visitor enters a URL, the app reads up to 10 main pages and returns a shareable chat link where an agent answers only from those pages. The owner gets a private inbox link with a secret token. There is no login.
+
+## Stack
+
+- Next.js 16.5 App Router, React 19, TypeScript, Tailwind CSS 4, deployed on Vercel from `main`.
+- `cacheComponents` and `partialPrefetching` are on in `next.config.ts`. Read the installed docs in `node_modules/next/dist/docs/` before using any Next API.
+- Supabase Postgres, Edge Functions and Realtime. The Claude API is called only from Edge Functions. No OpenAI.
+
+## Architecture rules
+
+- The Next app serves static page shells and client components only: no route handlers, server actions or server data fetching.
+- The browser calls Supabase Edge Functions directly with the publishable key. All database access, crawling, Claude calls and Realtime sends happen inside Edge Functions.
+- RLS is enabled on every table with no public policies.
+- Owner and visitor tokens are stored only as SHA-256 hashes.
+
+## Code conventions
+
+- Design tokens live in one place: the `@theme` block and CSS variables in `app/globals.css`. Use the semantic token utilities (`bg-surface`, `text-muted`, `rounded-card` and so on), never raw palette colors or hex values in components.
+- Any UI pattern used more than once is a shared component with props or variants. Generic pieces go in `components/ui`, chat pieces in `components/chat`, home page pieces in `components/home`.
+- Shared helpers go in `lib/`.
+- Keep the UI mobile first and simple.
+
+## Commands
+
+- `npm run dev` starts the dev server on http://localhost:3000.
+- `npm run lint` and `npx tsc --noEmit` must pass before every commit, and `npm run build` before every push.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
