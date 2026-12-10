@@ -1,5 +1,4 @@
 import { cn } from "@/lib/cn";
-import { SourceCard, type Source } from "./SourceCard";
 
 export type ChatRole = "visitor" | "assistant" | "owner";
 
@@ -12,10 +11,9 @@ const bubbleClasses: Record<ChatRole, string> = {
 type ChatMessageProps = {
   role: ChatRole;
   text: string;
-  sources?: Source[];
 };
 
-export function ChatMessage({ role, text, sources = [] }: ChatMessageProps) {
+export function ChatMessage({ role, text }: ChatMessageProps) {
   const isVisitor = role === "visitor";
 
   return (
@@ -30,13 +28,6 @@ export function ChatMessage({ role, text, sources = [] }: ChatMessageProps) {
       >
         {text}
       </p>
-      {sources.length > 0 ? (
-        <div className="flex w-full max-w-[85%] flex-col gap-1.5">
-          {sources.map((source) => (
-            <SourceCard key={`${source.url}-${source.quote}`} {...source} />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

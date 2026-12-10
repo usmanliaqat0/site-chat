@@ -330,8 +330,6 @@ export function ChatApp({ params }: ChatAppProps) {
 
   const limitReached = conv !== null && conv.remaining <= 0;
   const humanMode = conv?.mode === "human";
-  const lastChat = messages.findLast((m) => m.role !== "event");
-  const followUps = !pending && lastChat?.role === "assistant" ? lastChat.follow_ups : [];
   const suggestions = messages.length === 0 ? agent.suggested_questions : [];
 
   return (
@@ -358,7 +356,6 @@ export function ChatApp({ params }: ChatAppProps) {
           ) : null}
           <MessageList messages={messages} typing={typing}>
             <ChipRow label="Suggested questions" questions={suggestions} onSelect={send} disabled={pending} />
-            <ChipRow label="Follow-up questions" questions={followUps} onSelect={send} disabled={pending} />
           </MessageList>
         </div>
       </main>

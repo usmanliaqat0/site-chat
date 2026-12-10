@@ -54,7 +54,6 @@ export function MessageList({ messages, typing = false, children }: MessageListP
             key={message.id}
             role={message.role}
             text={message.content}
-            sources={message.role === "assistant" ? message.sources : undefined}
           />
         ),
       )}
