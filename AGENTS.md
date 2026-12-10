@@ -22,6 +22,12 @@ Paste your website. Get an AI agent that knows it. A visitor enters a URL, the a
 - Shared helpers go in `lib/`.
 - Keep the UI mobile first and simple.
 
+## Environment
+
+- Next app (`.env.local`, Vercel env vars): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. See `.env.example`.
+- Edge Function secrets (Supabase dashboard): `ANTHROPIC_API_KEY`, optional `CLAUDE_MODEL`. See `supabase/functions/.env.example`. Supabase injects `SUPABASE_URL` and `SUPABASE_SECRET_KEYS`.
+- Never put secrets in a `NEXT_PUBLIC_` variable or in committed files.
+
 ## Commands
 
 - `npm run dev` starts the dev server on http://localhost:3000.
