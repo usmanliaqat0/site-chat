@@ -1,0 +1,10 @@
+project_id = "tfvquqirfbpfbgetdgyx"
+
+[functions.train]
+verify_jwt = false
+
+[functions.chat]
+verify_jwt = false
+
+[functions.inbox]
+verify_jwt = false
